@@ -37,7 +37,6 @@
     }
 
     html, body {
-      height: 100%;
       background: var(--bg);
       font-family: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
       color: var(--text);
@@ -54,8 +53,7 @@
 
     .container {
       width: 100%;
-      max-width: 640px;
-      position: relative;
+      max-width: 900px;
     }
 
     .header {
@@ -63,7 +61,7 @@
       margin-bottom: 1.5rem;
     }
     .header h1 {
-      font-size: 28px;
+      font-size: 32px;
       font-weight: 600;
       letter-spacing: 0.15em;
     }
@@ -73,38 +71,38 @@
       color: #fff;
       text-align: center;
       letter-spacing: 0.3em;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 500;
-      padding: 10px 0;
+      padding: 12px 0;
       border-radius: 4px 4px 0 0;
       margin-bottom: 2px;
     }
     .screen-bar {
-      height: 7px;
+      height: 8px;
       background: linear-gradient(to bottom, #444, #111);
       border-radius: 0 0 40% 40%;
-      margin-bottom: 28px;
+      margin-bottom: 32px;
     }
 
     .row {
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 7px;
-      margin-bottom: 9px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
-    .aisle { width: 28px; flex-shrink: 0; }
+    .aisle { width: 36px; flex-shrink: 0; }
 
     .seat {
-      width: 52px; height: 52px;
-      border-radius: 9px 9px 4px 4px;
+      width: 80px; height: 80px;
+      border-radius: 12px 12px 5px 5px;
       border: 1.5px solid var(--seat-border);
       background: var(--surface);
       cursor: pointer;
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
-      gap: 2px;
-      font-size: 11px; font-weight: 500;
+      gap: 4px;
+      font-size: 13px; font-weight: 500;
       color: var(--text-sub);
       transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
       user-select: none;
@@ -112,7 +110,7 @@
     }
     .seat:active { transform: scale(0.94); }
 
-    .seat svg { width: 20px; height: 20px; }
+    .seat svg { width: 32px; height: 32px; }
     .seat svg path, .seat svg rect, .seat svg circle, .seat svg polyline, .seat svg line { stroke: var(--icon-color); }
 
     .seat.selected {
@@ -136,11 +134,11 @@
     }
 
     .seat.floor {
-      height: 38px;
-      border-radius: 4px;
+      height: 56px;
+      border-radius: 5px;
       background: var(--surface2);
     }
-    .seat.floor svg { width: 18px; height: 18px; }
+    .seat.floor svg { width: 26px; height: 26px; }
     .seat.floor.selected { background: #111; border-color: #111; color: #fff; }
 
     @media (prefers-color-scheme: dark) {
@@ -149,21 +147,21 @@
       .seat.floor.selected svg rect { stroke: #111; }
     }
 
-    .seat-id { font-size: 10px; line-height: 1; }
+    .seat-id { font-size: 12px; line-height: 1; }
 
-    .divider { height: 18px; }
+    .divider { height: 20px; }
 
     .legend {
       display: flex; gap: 18px;
       justify-content: center;
-      margin-top: 14px;
+      margin-top: 16px;
     }
     .legend-item {
       display: flex; align-items: center; gap: 6px;
-      font-size: 12px; color: var(--text-sub);
+      font-size: 13px; color: var(--text-sub);
     }
     .legend-dot {
-      width: 14px; height: 14px;
+      width: 16px; height: 16px;
       border-radius: 3px; border: 1.5px solid;
     }
     .ld-avail { border-color: var(--seat-border); background: var(--surface); }
@@ -173,13 +171,43 @@
       .ld-sel { border-color: #fff; background: #fff; }
     }
 
-    .info-bar {
+    .controls {
+      display: flex;
+      gap: 10px;
       margin-top: 20px;
+    }
+    .btn {
+      flex: 1;
+      padding: 13px 0;
+      border-radius: var(--radius-md);
+      font-size: 15px; font-weight: 500;
+      cursor: pointer;
+      border: 1.5px solid #111;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .btn:active { opacity: 0.7; }
+    .btn-all-select {
+      background: #111;
+      color: #fff;
+    }
+    .btn-all-clear {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .btn-all-select { background: #fff; color: #111; border-color: #fff; }
+      .btn-all-clear { background: var(--surface); color: var(--text); border-color: #fff; }
+    }
+
+    .info-bar {
+      margin-top: 12px;
       padding: 14px 18px;
       background: var(--surface2);
       border-radius: var(--radius-md);
       font-size: 14px;
       color: var(--text-sub);
+      line-height: 1.6;
     }
     .info-bar strong { color: var(--text); font-weight: 500; }
 
@@ -226,14 +254,6 @@
     @media (prefers-color-scheme: dark) {
       .modal-btn { background: #fff; color: #111; }
     }
-
-    @media (min-width: 600px) {
-      .seat { width: 58px; height: 58px; }
-      .seat svg { width: 24px; height: 24px; }
-      .seat.floor { height: 44px; }
-      .seat-id { font-size: 11px; }
-      .row { gap: 9px; margin-bottom: 10px; }
-    }
   </style>
 </head>
 <body>
@@ -252,8 +272,28 @@
       <div class="legend-item"><div class="legend-dot ld-sel"></div>선택됨</div>
     </div>
 
+    <div class="controls">
+      <button class="btn btn-all-select" id="btn-select-all">전체 선택</button>
+      <button class="btn btn-all-clear" id="btn-clear-all">전체 해제</button>
+    </div>
+
     <div class="info-bar">
       선택한 좌석: <strong id="selected-label">없음</strong>
+    </div>
+    <div class="info-bar" style="margin-top: 8px; display: flex; gap: 0;">
+      <div style="flex: 1; text-align: center; border-right: 1px solid var(--border);">
+        <div style="font-size: 12px; color: var(--text-sub); margin-bottom: 4px;">전체 좌석</div>
+        <div style="font-size: 22px; font-weight: 600; color: var(--text);" id="total-count">40</div>
+      </div>
+      <div style="flex: 1; text-align: center;">
+        <div style="font-size: 12px; color: var(--text-sub); margin-bottom: 4px;">잔여 좌석</div>
+        <div style="font-size: 22px; font-weight: 600; color: var(--text);" id="remain-count">40</div>
+      </div>
+    </div>
+
+    <div style="margin-top: 20px; padding: 16px 18px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px;">
+      <p style="font-size: 17px; color: var(--text-sub); line-height: 1.6;">🪑 맨 앞 S석은 좌식의자로 마련되어 있습니다.</p>
+      <p style="font-size: 17px; color: var(--text-sub); line-height: 1.6;">📶 와이파이 <strong style="color: var(--text); font-weight: 500;">Theater_4F</strong> &nbsp;·&nbsp; 패스워드 <strong style="color: var(--text); font-weight: 500;">4f?!2026</strong></p>
     </div>
   </div>
 
@@ -267,7 +307,6 @@
   </div>
 
   <script>
-    // SVG 아이콘 — 외부 폰트 없이 인라인으로
     const SVG_SOFA = `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
       <path d="M4 10V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/>
       <path d="M2 14a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-2z"/>
@@ -291,6 +330,7 @@
 
     const warnSeats = new Set(['B1', 'B2', 'B9', 'B10']);
     const selected = new Set();
+    const allSeatEls = {};
     const grid = document.getElementById('seat-grid');
 
     rows.forEach(row => {
@@ -317,9 +357,9 @@
 
         seat.appendChild(iconDiv);
         seat.appendChild(label);
-
         seat.addEventListener('click', () => toggle(seatId, seat));
 
+        allSeatEls[seatId] = seat;
         rowEl.appendChild(seat);
       }
 
@@ -332,19 +372,21 @@
       }
     });
 
-    function toggle(id, el) {
+    function toggle(id, el, skipWarn = false) {
       if (selected.has(id)) {
         selected.delete(id);
         el.classList.remove('selected');
       } else {
         selected.add(id);
         el.classList.add('selected');
-        if (warnSeats.has(id)) {
+        if (!skipWarn && warnSeats.has(id)) {
           document.getElementById('modal-overlay').classList.add('active');
         }
       }
       updateInfo();
     }
+
+    const TOTAL = Object.keys(allSeatEls).length;
 
     function updateInfo() {
       const label = document.getElementById('selected-label');
@@ -354,7 +396,32 @@
         const sorted = [...selected].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
         label.textContent = sorted.join(', ') + ' (' + sorted.length + '석)';
       }
+      document.getElementById('total-count').textContent = TOTAL;
+      document.getElementById('remain-count').textContent = TOTAL - selected.size;
     }
+
+    document.getElementById('btn-select-all').addEventListener('click', () => {
+      let hasWarn = false;
+      Object.entries(allSeatEls).forEach(([id, el]) => {
+        if (!selected.has(id)) {
+          selected.add(id);
+          el.classList.add('selected');
+          if (warnSeats.has(id)) hasWarn = true;
+        }
+      });
+      updateInfo();
+      if (hasWarn) {
+        document.getElementById('modal-overlay').classList.add('active');
+      }
+    });
+
+    document.getElementById('btn-clear-all').addEventListener('click', () => {
+      Object.entries(allSeatEls).forEach(([id, el]) => {
+        selected.delete(id);
+        el.classList.remove('selected');
+      });
+      updateInfo();
+    });
 
     document.getElementById('modal-close').addEventListener('click', () => {
       document.getElementById('modal-overlay').classList.remove('active');
