@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>POOM — 좌석 선택</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f4ef;
+      --surface: #ffffff;
+      --surface2: #f0ede6;
+      --text: #1a1a1a;
+      --text-sub: #666;
+      --border: rgba(0,0,0,0.15);
+      --seat-border: #bbb;
+      --icon-color: #888;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1a1a1a;
+        --surface: #252525;
+        --surface2: #2e2e2e;
+        --text: #f0f0f0;
+        --text-sub: #999;
+        --border: rgba(255,255,255,0.15);
+        --seat-border: #555;
+        --icon-color: #aaa;
+      }
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      font-family: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      color: var(--text);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 2rem;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+      position: relative;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .header h1 {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+    }
+
+    .screen-label {
+      background: #111;
+      color: #fff;
+      text-align: center;
+      letter-spacing: 0.3em;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 10px 0;
+      border-radius: 4px 4px 0 0;
+      margin-bottom: 2px;
+    }
+    .screen-bar {
+      height: 7px;
+      background: linear-gradient(to bottom, #444, #111);
+      border-radius: 0 0 40% 40%;
+      margin-bottom: 28px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+    .aisle { width: 28px; flex-shrink: 0; }
+
+    .seat {
+      width: 52px; height: 52px;
+      border-radius: 9px 9px 4px 4px;
+      border: 1.5px solid var(--seat-border);
+      background: var(--surface);
+      cursor: pointer;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 2px;
+      font-size: 11px; font-weight: 500;
+      color: var(--text-sub);
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .seat:active { transform: scale(0.94); }
+
+    .seat svg { width: 20px; height: 20px; }
+    .seat svg path, .seat svg rect, .seat svg circle, .seat svg polyline, .seat svg line { stroke: var(--icon-color); }
+
+    .seat.selected {
+      background: #111;
+      border-color: #111;
+      color: #fff;
+    }
+    .seat.selected svg path,
+    .seat.selected svg rect,
+    .seat.selected svg circle,
+    .seat.selected svg polyline,
+    .seat.selected svg line { stroke: #fff; }
+
+    @media (prefers-color-scheme: dark) {
+      .seat.selected { background: #fff; border-color: #fff; color: #111; }
+      .seat.selected svg path,
+      .seat.selected svg rect,
+      .seat.selected svg circle,
+      .seat.selected svg polyline,
+      .seat.selected svg line { stroke: #111; }
+    }
+
+    .seat.floor {
+      height: 38px;
+      border-radius: 4px;
+      background: var(--surface2);
+    }
+    .seat.floor svg { width: 18px; height: 18px; }
+    .seat.floor.selected { background: #111; border-color: #111; color: #fff; }
+
+    @media (prefers-color-scheme: dark) {
+      .seat.floor.selected { background: #fff; border-color: #fff; color: #111; }
+      .seat.floor.selected svg path,
+      .seat.floor.selected svg rect { stroke: #111; }
+    }
+
+    .seat-id { font-size: 10px; line-height: 1; }
+
+    .divider { height: 18px; }
+
+    .legend {
+      display: flex; gap: 18px;
+      justify-content: center;
+      margin-top: 14px;
+    }
+    .legend-item {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; color: var(--text-sub);
+    }
+    .legend-dot {
+      width: 14px; height: 14px;
+      border-radius: 3px; border: 1.5px solid;
+    }
+    .ld-avail { border-color: var(--seat-border); background: var(--surface); }
+    .ld-sel { border-color: #111; background: #111; }
+
+    @media (prefers-color-scheme: dark) {
+      .ld-sel { border-color: #fff; background: #fff; }
+    }
+
+    .info-bar {
+      margin-top: 20px;
+      padding: 14px 18px;
+      background: var(--surface2);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+    .info-bar strong { color: var(--text); font-weight: 500; }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px 24px;
+      max-width: 300px;
+      width: 100%;
+      text-align: center;
+    }
+    .modal-icon { font-size: 36px; margin-bottom: 14px; }
+    .modal-title {
+      font-size: 17px; font-weight: 600;
+      color: var(--text); margin-bottom: 10px;
+    }
+    .modal-body {
+      font-size: 14px; color: var(--text-sub);
+      line-height: 1.7; margin-bottom: 22px;
+    }
+    .modal-btn {
+      width: 100%; padding: 12px 0;
+      background: #111; color: #fff;
+      border: none; border-radius: var(--radius-md);
+      font-size: 15px; font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .modal-btn:active { opacity: 0.75; }
+
+    @media (prefers-color-scheme: dark) {
+      .modal-btn { background: #fff; color: #111; }
+    }
+
+    @media (min-width: 600px) {
+      .seat { width: 58px; height: 58px; }
+      .seat svg { width: 24px; height: 24px; }
+      .seat.floor { height: 44px; }
+      .seat-id { font-size: 11px; }
+      .row { gap: 9px; margin-bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>POOM</h1>
+    </div>
+
+    <div class="screen-label">S C R E E N</div>
+    <div class="screen-bar"></div>
+
+    <div id="seat-grid"></div>
+
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot ld-avail"></div>선택 가능</div>
+      <div class="legend-item"><div class="legend-dot ld-sel"></div>선택됨</div>
+    </div>
+
+    <div class="info-bar">
+      선택한 좌석: <strong id="selected-label">없음</strong>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <div class="modal-icon">⚠️</div>
+      <div class="modal-title">머리 조심!</div>
+      <div class="modal-body">선택하신 좌석은 입장 시<br>머리 부딪힘에 유의해 주세요.</div>
+      <button class="modal-btn" id="modal-close">확인</button>
+    </div>
+  </div>
+
+  <script>
+    // SVG 아이콘 — 외부 폰트 없이 인라인으로
+    const SVG_SOFA = `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+      <path d="M4 10V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/>
+      <path d="M2 14a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-2z"/>
+      <path d="M4 17v2"/>
+      <path d="M20 17v2"/>
+      <path d="M8 10v4"/>
+      <path d="M16 10v4"/>
+    </svg>`;
+
+    const SVG_FLOOR = `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg">
+      <path d="M5 10V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v2"/>
+      <rect x="2" y="13" width="20" height="4" rx="1"/>
+    </svg>`;
+
+    const rows = [
+      { id: 'S', type: 'floor', count: 10 },
+      { id: 'A', type: 'normal', count: 10 },
+      { id: 'B', type: 'normal', count: 10 },
+      { id: 'C', type: 'normal', count: 10 },
+    ];
+
+    const warnSeats = new Set(['B1', 'B2', 'B9', 'B10']);
+    const selected = new Set();
+    const grid = document.getElementById('seat-grid');
+
+    rows.forEach(row => {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'row';
+
+      for (let i = 1; i <= row.count; i++) {
+        if (i === 6) {
+          const aisle = document.createElement('div');
+          aisle.className = 'aisle';
+          rowEl.appendChild(aisle);
+        }
+
+        const seatId = row.id + i;
+        const seat = document.createElement('div');
+        seat.className = 'seat' + (row.type === 'floor' ? ' floor' : '');
+
+        const iconDiv = document.createElement('div');
+        iconDiv.innerHTML = row.type === 'floor' ? SVG_FLOOR : SVG_SOFA;
+
+        const label = document.createElement('div');
+        label.className = 'seat-id';
+        label.textContent = seatId;
+
+        seat.appendChild(iconDiv);
+        seat.appendChild(label);
+
+        seat.addEventListener('click', () => toggle(seatId, seat));
+
+        rowEl.appendChild(seat);
+      }
+
+      grid.appendChild(rowEl);
+
+      if (row.id === 'S') {
+        const div = document.createElement('div');
+        div.className = 'divider';
+        grid.appendChild(div);
+      }
+    });
+
+    function toggle(id, el) {
+      if (selected.has(id)) {
+        selected.delete(id);
+        el.classList.remove('selected');
+      } else {
+        selected.add(id);
+        el.classList.add('selected');
+        if (warnSeats.has(id)) {
+          document.getElementById('modal-overlay').classList.add('active');
+        }
+      }
+      updateInfo();
+    }
+
+    function updateInfo() {
+      const label = document.getElementById('selected-label');
+      if (selected.size === 0) {
+        label.textContent = '없음';
+      } else {
+        const sorted = [...selected].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+        label.textContent = sorted.join(', ') + ' (' + sorted.length + '석)';
+      }
+    }
+
+    document.getElementById('modal-close').addEventListener('click', () => {
+      document.getElementById('modal-overlay').classList.remove('active');
+    });
+  </script>
+</body>
+</html>
